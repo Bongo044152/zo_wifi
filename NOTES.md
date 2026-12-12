@@ -25,3 +25,12 @@ ESP8266 當 SoftAP 時沒有 n：設 `WIFI_PHY_MODE_11N`，beacon 宣告的最�
 - 防護：logger.py 開埠時重置板子，並檢查 seq 重複與缺漏。
 - 實驗前檢查：`python zo_wifi/check_serial.py`（只適用 A 韌體；需先 `pip install -r zo_wifi/requirements.txt`）。FAIL 時先重插 USB 或換孔。
 - 復發時定位（僅 Linux，需 root）：`sudo modprobe usbmon && sudo tshark -i usbmon1 -a duration:2 -w /tmp/ch341.pcapng`。bulk IN 一直有資料代表晶片端在送；USB 安靜但 `/dev/ttyUSB0` 仍有資料代表核心端。
+
+## Windows 測試（2026-12-12）
+- 同一份韌體不用修改即可編譯。
+- 燒錄失敗在開埠：CH340 驅動 3.9.2024.9 回「裝置失去作用」，換孔無效。推測是驅動問題，降版未試。
+
+## 數據整理
+- 整理時剔除每組開頭與結尾的異常包（推測為按按鈕時手靠近 A 造成）。原始 CSV 保留不改。
+- 剔除的範圍與門檻尚未定；報告要註明剔除幾包。
+- 已知案例：`S_b_0deg_1m` 的 seq 1、2（178、80 ms）。

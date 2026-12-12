@@ -77,10 +77,19 @@ python zo_wifi/check_serial.py <埠>
 python zo_wifi/logger.py S b 0 100 --port <埠>   # S|D 模式 角度 距離
 ```
 
-兩塊板子的 USB ID 相同。燒錄前先送 `!?`，回 `OK ...` 的是 A。
+兩塊板子的 USB ID 相同，埠號重插後會變，燒錄前用 MAC 認板子（`esptool.py --port <埠> read_mac`）。板子上已貼好的角色：
+
+| 角色 | MAC 結尾 |
+|---|---|
+| A | `71:73` |
+| B | `4a:08` |
+
+實驗韌體的 A 會回應 `!?`。使用者只想用燈認板子時，另寫最小程式放暫存目錄（一份開燈、一份關燈），不要往實驗代碼加功能，認完燒回實驗韌體。
 
 ## 現況要點
 - 比較 b、g。SoftAP 沒有 n；g 模式實際是 b/g 混合。
 - 靜態每組 1000 包、動態每點 500 包，每組只量一次。
 - A 的序列指令：`!b` `!g` `!n` 切模式，`!s` `!d` 設包數，`!?` 查狀態。按 FLASH 鍵開始量測。
 - CSV 欄位：`seq,rtt_ms,status,rssi,rx_count`，條件寫在檔名。
+- 整理數據時剔除每組頭尾的異常包，原始 CSV 不改（見 `NOTES.md`）。
+- `WiFi實驗計畫v3.pdf` 未放進 repo。
