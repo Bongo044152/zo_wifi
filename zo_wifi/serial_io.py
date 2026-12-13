@@ -8,6 +8,7 @@ from serial.tools import list_ports
 USB_IDS = {(0x1A86, 0x7523), (0x10C4, 0xEA60)}  # CH340、CP2102
 
 
+# 沒指定埠名時，依 USB ID 找唯一的一塊板子
 def open_port(name=None):
     if name is None:
         found = [p.device for p in list_ports.comports() if (p.vid, p.pid) in USB_IDS]
@@ -17,6 +18,7 @@ def open_port(name=None):
     return serial.Serial(name, 115200, timeout=0.2)
 
 
+# NodeMCU 的 RTS 接到 reset，DTR 保持放開才會正常開機而非進燒錄模式
 def reset_board(port):
     # 開埠後偶爾會不停收到舊資料（見 NOTES.md），用 DTR/RTS 重置板子後恢復
     port.dtr = False
@@ -27,6 +29,7 @@ def reset_board(port):
     port.reset_input_buffer()
 
 
+# 上次逾時時還沒收完的半行
 _partial = bytearray()
 
 
@@ -40,6 +43,7 @@ def read_line(port):
     return line
 
 
+# 持續讀 sec 秒，回傳收到的原始位元組
 def read_for(port, sec):
     buf = bytearray()
     end = time.time() + sec
